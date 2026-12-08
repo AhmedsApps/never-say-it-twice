@@ -5,12 +5,14 @@
 
 const { expireDatedRules, endRulesFromChat } = require('../services/expire');
 const { captureDecisions } = require('../services/capture');
+const { captureCorrection } = require('../services/lessons');
 const { surfaceForPrompt } = require('../services/surface');
 
 const steps = [
   expireDatedRules,
   endRulesFromChat,
   captureDecisions,
+  captureCorrection,
   surfaceForPrompt,
 ];
 

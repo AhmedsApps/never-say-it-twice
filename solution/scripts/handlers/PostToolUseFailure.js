@@ -1,9 +1,12 @@
 // @ts-check
-// The PostToolUseFailure hook: an ordered list of steps. Orchestration only, no rules of its own.
-// Each step takes the hookContext and returns a partial answer or nothing.
+// The PostToolUseFailure hook: remember the failed command for this session, so a
+// later fix can turn it into a lesson. Orchestration only; the step lives in a service.
 'use strict';
 
-/** @type {((hookContext: import('../domain/types').HookContext) => import('../domain/types').StepOutput|void)[]} */
-const steps = [];
+const { rememberFailedCommand } = require('../services/lessons');
+
+const steps = [
+  rememberFailedCommand,
+];
 
 module.exports = { steps };

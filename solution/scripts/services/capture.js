@@ -31,7 +31,7 @@ function gatherScopeFacts(hookContext, text) {
 }
 
 /**
- * @typedef {{text: string, why: string|null, kind: import('../domain/types').RecordKind, quote: string, via: string}} Draft
+ * @typedef {{text: string, why: string|null, kind: import('../domain/types').RecordKind, quote: string, via: string, who?: string}} Draft
  */
 
 /**
@@ -48,7 +48,7 @@ function buildRecord(hookContext, draft, extra = {}) {
     text: draft.text,
     why: draft.why,
     source: {
-      who: 'user', name: hookContext.git.userName(), via: draft.via, quote: draft.quote,
+      who: draft.who || 'user', name: draft.who && draft.who !== 'user' ? null : hookContext.git.userName(), via: draft.via, quote: draft.quote,
       session: hookContext.sessionId, at: nowIso, commit: hookContext.git.headShortSha(),
     },
     scope,

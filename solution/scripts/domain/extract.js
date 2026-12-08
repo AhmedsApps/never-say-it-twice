@@ -128,7 +128,9 @@ function findCorrection(prompt) {
   if (!first) return null;
   const { body, why } = splitReason(first);
   const text = tidy(body.replace(/^\s*(that'?s (wrong|not right)|it doesn'?t work|wrong)\b[,.:]?\s*/i, ''));
-  return text.length >= 6 ? { text: capitalise(text), why } : null;
+  // A correction must say how things are; "no worries, thanks" says nothing to keep.
+  const statesSomething = /\b(need|needs|must|should|has to|have to|use|run|requires?|is|are|only|instead|works?)\b/i.test(text);
+  return text.length >= 6 && statesSomething ? { text: capitalise(text), why } : null;
 }
 
 /** @param {string} prompt */
