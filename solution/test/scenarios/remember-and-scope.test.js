@@ -81,3 +81,31 @@ test('a prompt that mentions a secrets file is never captured', () => {
     removeProject(project);
   }
 });
+
+test('J1c: a proposal Claude made and the user confirmed is saved as a decision with its reason', () => {
+  const project = makeTemporaryProject();
+  try {
+    runHook(project, 'Stop', { stop_hook_active: false, last_assistant_message: 'I suggest Postgres because it handles JSON well. Want me to set it up?' });
+    const result = runHook(project, 'UserPromptSubmit', prompt('yes do it'));
+    const [record] = readRecords(project);
+    assert.strictEqual(record.kind, 'decision');
+    assert.strictEqual(record.source.via, 'assistant-proposal-confirmed');
+    assert.strictEqual(record.text, 'Agreed: Postgres');
+    assert.strictEqual(record.why, 'it handles JSON well');
+    assert.match(contextOf(result), /nsit saved/);
+  } finally {
+    removeProject(project);
+  }
+});
+
+test('a proposal followed by something other than a yes is dropped', () => {
+  const project = makeTemporaryProject();
+  try {
+    runHook(project, 'Stop', { last_assistant_message: 'I suggest Postgres because it handles JSON well.' });
+    runHook(project, 'UserPromptSubmit', prompt('hmm, let me think about the database'));
+    runHook(project, 'UserPromptSubmit', prompt('yes'));
+    assert.deepStrictEqual(readRecords(project), []);
+  } finally {
+    removeProject(project);
+  }
+});

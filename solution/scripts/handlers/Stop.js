@@ -1,9 +1,12 @@
 // @ts-check
-// The Stop hook: an ordered list of steps. Orchestration only, no rules of its own.
-// Each step takes the hookContext and returns a partial answer or nothing.
+// The Stop hook: keep the proposals in Claude's last reply so a "yes, do it" in the
+// next prompt can save them. It never blocks Claude from stopping.
 'use strict';
 
-/** @type {((hookContext: import('../domain/types').HookContext) => import('../domain/types').StepOutput|void)[]} */
-const steps = [];
+const { rememberProposals } = require('../services/proposals');
+
+const steps = [
+  rememberProposals,
+];
 
 module.exports = { steps };
