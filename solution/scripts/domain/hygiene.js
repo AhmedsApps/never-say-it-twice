@@ -76,6 +76,8 @@ function replaces(older, newer, hasReplacementCue) {
 function findDuplicate(records, candidate) {
   return records.find((record) => record.status === 'active' && (record.id === candidate.id || (
     record.kind === candidate.kind &&
+    // "always" and "never" are stopwords, so the polarity has to agree for a duplicate.
+    polarityOf(record.text) === polarityOf(candidate.text) &&
     textSimilarity(record.text, candidate.text) >= DUPLICATE_SIMILARITY &&
     scopesOverlap(record.scope, candidate.scope))));
 }

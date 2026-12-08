@@ -5,18 +5,18 @@
 'use strict';
 
 const crypto = require('crypto');
-const { meaningfulWords } = require('./similarity');
 
 const SCHEMA_VERSION = 1;
 const KINDS = ['decision', 'rule', 'lesson', 'fact'];
 const STATUSES = ['active', 'expired', 'stale', 'superseded', 'retired'];
 
 /**
- * A short id from the record's meaning, so the same sentence always gets the same id.
+ * A short id from the normalised text, so the same sentence always gets the same id.
+ * Every word counts here, "always" and "never" included, so opposite rules differ.
  * @param {string} text
  */
 function recordIdFor(text) {
-  const normalised = [...meaningfulWords(text)].sort().join(' ') || String(text).toLowerCase().trim();
+  const normalised = String(text).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   return 'r' + crypto.createHash('sha1').update(normalised).digest('hex').slice(0, 5);
 }
 
