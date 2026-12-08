@@ -7,7 +7,7 @@
 'use strict';
 
 const failures = require('../domain/failures');
-const { findCorrection } = require('../domain/extract');
+const { findCorrection } = require('../domain/conversation');
 const { receiptFor } = require('../domain/receipts');
 const { renderInjection } = require('../domain/render');
 const { buildRecord, saveRecords } = require('./capture');

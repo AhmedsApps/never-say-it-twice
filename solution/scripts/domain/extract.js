@@ -33,7 +33,9 @@ function splitSentences(text) {
 function splitReason(sentence) {
   const match = CUES.why.re.exec(sentence);
   if (!match || match.index === 0) return { body: sentence, why: null };
-  return { body: sentence.slice(0, match.index), why: tidy(match[2]) };
+  // "because of workspaces" reads badly as "of workspaces", so that one keeps its lead-in.
+  const reason = /^of\s/i.test(match[2]) ? `${match[1]} ${match[2]}` : match[2];
+  return { body: sentence.slice(0, match.index), why: tidy(reason) };
 }
 
 /** @param {string} text */
@@ -97,42 +99,6 @@ function capitalise(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/**
- * Sentences in Claude's reply that propose something, for "yes, do it" to confirm.
- * @param {string} message
- * @returns {{text: string, why: string|null}[]}
- */
-function findProposals(message) {
-  return splitSentences(message)
-    .filter((sentence) => CUES.proposal.re.test(sentence) && !CUES.question.re.test(sentence))
-    .slice(0, 3)
-    .map((sentence) => {
-      const { body, why } = splitReason(sentence);
-      const text = tidy(body.replace(/^.*?\b(I recommend|I suggest|we should|I'?ll)\b\s*(that\s+)?(we\s+)?/i, ''));
-      return { text: capitalise(text || tidy(body)), why };
-    });
-}
-
-/** @param {string} prompt */
-function isConfirmation(prompt) {
-  return CUES.confirmation.re.test(prompt);
-}
-
-/**
- * The corrected fact in "no, tests need DOCKER=1 set", or null if this is not a correction.
- * @param {string} prompt
- */
-function findCorrection(prompt) {
-  if (!CUES.correction.re.test(prompt)) return null;
-  const first = splitSentences(prompt).find((sentence) => !CUES.question.re.test(sentence));
-  if (!first) return null;
-  const { body, why } = splitReason(first);
-  const text = tidy(body.replace(/^\s*(that'?s (wrong|not right)|it doesn'?t work|wrong)\b[,.:]?\s*/i, ''));
-  // A correction must say how things are; "no worries, thanks" says nothing to keep.
-  const statesSomething = /\b(need|needs|must|should|has to|have to|use|run|requires?|is|are|only|instead|works?)\b/i.test(text);
-  return text.length >= 6 && statesSomething ? { text: capitalise(text), why } : null;
-}
-
 /** @param {string} prompt */
 function isRestatement(prompt) {
   return CUES.restatement.re.test(prompt);
@@ -149,6 +115,6 @@ function hasReplacementCue(text) {
 }
 
 module.exports = {
-  splitSentences, splitReason, findCandidates, findProposals, isConfirmation,
-  findCorrection, isRestatement, mentionsSensitiveFile, hasReplacementCue, isDurableDirective,
+  splitSentences, splitReason, tidy, capitalise, findCandidates,
+  isRestatement, mentionsSensitiveFile, hasReplacementCue, isDurableDirective,
 };

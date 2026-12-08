@@ -3,7 +3,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { findCandidates, findProposals, findCorrection, isConfirmation, mentionsSensitiveFile } = require('../../scripts/domain/extract');
+const { findCandidates, mentionsSensitiveFile } = require('../../scripts/domain/extract');
+const { findProposals, findCorrection, isConfirmation } = require('../../scripts/domain/conversation');
 const { inferScope, findAnchors } = require('../../scripts/domain/scope');
 const { CUES } = require('../../scripts/domain/patterns/cues');
 const { TASK_TAGS } = require('../../scripts/domain/patterns/tags');

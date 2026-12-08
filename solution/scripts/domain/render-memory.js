@@ -20,7 +20,7 @@ function describeOrigin(record) {
 
 /** @param {import('./types').MemoryRecord} record */
 function describeEnforcement(record) {
-  if (!record.enforce || record.enforce.mode === 'off') return null;
+  if (!record.enforce || record.enforce.mode === 'off' || record.status !== 'active') return null;
   if (record.kind === 'lesson') return 'Blocked straight away (known failure)';
   if (record.enforce.mode === 'warn') return 'Reminded only (unblocked)';
   return `Broken ${record.strikes} time(s) so far; blocked once it keeps happening`;

@@ -7,7 +7,8 @@
 
 const { makeRecord } = require('./record');
 const { textSimilarity } = require('./similarity');
-const { replaces, DUPLICATE_SIMILARITY } = require('./hygiene');
+const { DUPLICATE_SIMILARITY } = require('./hygiene');
+const { replaces } = require('./contradiction');
 const { describeSource } = require('./render');
 
 const MAX_PROPOSALS = 3;

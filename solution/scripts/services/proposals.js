@@ -5,7 +5,7 @@
 // them. It must never save a proposal the user did not confirm.
 'use strict';
 
-const { findProposals, isConfirmation } = require('../domain/extract');
+const { findProposals, isConfirmation } = require('../domain/conversation');
 const { receiptFor } = require('../domain/receipts');
 const { buildRecord, saveRecords } = require('./capture');
 
