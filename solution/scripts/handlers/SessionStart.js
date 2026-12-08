@@ -1,9 +1,13 @@
 // @ts-check
-// The SessionStart hook: an ordered list of steps. Orchestration only, no rules of its own.
-// Each step takes the hookContext and returns a partial answer or nothing.
+// The SessionStart hook: refresh the views and brief Claude on what matters before
+// the first prompt. Orchestration only; each step lives in a service.
 'use strict';
 
-/** @type {((hookContext: import('../domain/types').HookContext) => import('../domain/types').StepOutput|void)[]} */
-const steps = [];
+const { refreshViewsAtStart, briefGlobalRulesWhenClaudeMdIsOff } = require('../services/briefing');
+
+const steps = [
+  refreshViewsAtStart,
+  briefGlobalRulesWhenClaudeMdIsOff,
+];
 
 module.exports = { steps };

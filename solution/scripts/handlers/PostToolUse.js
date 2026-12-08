@@ -1,9 +1,13 @@
 // @ts-check
-// The PostToolUse hook: an ordered list of steps. Orchestration only, no rules of its own.
-// Each step takes the hookContext and returns a partial answer or nothing.
+// The PostToolUse hook: remember touched files and deliver any parked context.
+// Orchestration only; each step lives in a service.
 'use strict';
 
-/** @type {((hookContext: import('../domain/types').HookContext) => import('../domain/types').StepOutput|void)[]} */
-const steps = [];
+const { rememberTouchedFile, deliverParkedContext } = require('../services/session-tracking');
+
+const steps = [
+  rememberTouchedFile,
+  deliverParkedContext,
+];
 
 module.exports = { steps };

@@ -1,9 +1,14 @@
 // @ts-check
-// The UserPromptSubmit hook: an ordered list of steps. Orchestration only, no rules of its own.
-// Each step takes the hookContext and returns a partial answer or nothing.
+// The UserPromptSubmit hook: capture what the user agreed, then bring up the scoped
+// rules this prompt touches. Orchestration only; each step lives in a service.
 'use strict';
 
-/** @type {((hookContext: import('../domain/types').HookContext) => import('../domain/types').StepOutput|void)[]} */
-const steps = [];
+const { captureDecisions } = require('../services/capture');
+const { surfaceForPrompt } = require('../services/surface');
+
+const steps = [
+  captureDecisions,
+  surfaceForPrompt,
+];
 
 module.exports = { steps };

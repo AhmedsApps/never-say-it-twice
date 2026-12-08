@@ -54,6 +54,7 @@ function createHookContext({ eventName, input, environment, projectRoot }) {
     log,
     session: { ...emptySessionState(), ...(savedState || {}) },
     sessionId,
+    capturedRecordIds: new Set(),
   };
 }
 

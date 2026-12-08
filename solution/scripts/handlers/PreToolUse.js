@@ -1,9 +1,14 @@
 // @ts-check
-// The PreToolUse hook: an ordered list of steps. Orchestration only, no rules of its own.
-// Each step takes the hookContext and returns a partial answer or nothing.
+// The PreToolUse hook: count the call and bring up rules scoped to the file or
+// command. Orchestration only; each step lives in a service.
 'use strict';
 
-/** @type {((hookContext: import('../domain/types').HookContext) => import('../domain/types').StepOutput|void)[]} */
-const steps = [];
+const { countToolCall } = require('../services/session-tracking');
+const { surfaceForToolCall } = require('../services/surface');
+
+const steps = [
+  countToolCall,
+  surfaceForToolCall,
+];
 
 module.exports = { steps };

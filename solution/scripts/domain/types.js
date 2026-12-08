@@ -99,6 +99,7 @@
  * @property {{error: (where: string, err: unknown) => void, debug: (message: string) => void}} log
  * @property {SessionState} session
  * @property {string|null} sessionId
+ * @property {Set<string>} capturedRecordIds  Records saved by this very hook call.
  */
 
 module.exports = {};
