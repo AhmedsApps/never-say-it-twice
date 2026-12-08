@@ -1,11 +1,11 @@
 {
   "name": "never-say-it-twice",
-  "owner": { "name": "Your name" },
+  "owner": { "name": "TODO: your name or GitHub handle" },
   "plugins": [
     {
       "name": "never-say-it-twice",
       "source": "./solution",
-      "description": "My entry for the Never say it twice challenge."
+      "description": "Project memory for Claude Code: keeps what you agreed and why, brings it up where it applies, ends it when its condition is met, learns from failed commands and blocks rules that keep getting broken. No network or model calls."
     }
   ]
 }
