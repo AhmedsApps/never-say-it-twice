@@ -20,7 +20,7 @@ Everything runs as small Node.js hook scripts inside your project. **The plugin 
 From GitHub, in Claude Code:
 
 ```
-/plugin install never-say-it-twice --marketplace ahmedoso/never-say-it-twice
+/plugin install never-say-it-twice --marketplace AhmedsApps/never-say-it-twice
 ```
 
 From a local checkout, without installing:
