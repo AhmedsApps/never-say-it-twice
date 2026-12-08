@@ -20,10 +20,8 @@ Everything runs as small Node.js hook scripts inside your project. **The plugin 
 From GitHub, in Claude Code:
 
 ```
-/plugin install never-say-it-twice --marketplace <owner>/<repo>
+/plugin install never-say-it-twice --marketplace ahmedoso/never-say-it-twice
 ```
-
-> **TODO (owner):** replace `<owner>/<repo>` with the public GitHub repository this is pushed to, and set `owner.name` in `.claude-plugin/marketplace.json` (it still says `TODO`).
 
 From a local checkout, without installing:
 
