@@ -99,6 +99,16 @@ function readTextIfPresent(filePath) {
   }
 }
 
+/** @param {string} filePath */
+function readJsonIfPresent(filePath) {
+  const text = readTextIfPresent(filePath);
+  try {
+    return text ? JSON.parse(text) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Writes through a temp file and a rename so readers never see half a file. On
  * Windows the rename can fail with EPERM while another process has the file open,
@@ -129,5 +139,5 @@ function pauseBriefly(milliseconds) {
 
 module.exports = {
   toProjectPath, listDirectories, findFileByName, existsInProject,
-  readTextIfPresent, writeTextAtomically, pauseBriefly, IS_CASE_INSENSITIVE,
+  readTextIfPresent, readJsonIfPresent, writeTextAtomically, pauseBriefly, IS_CASE_INSENSITIVE,
 };

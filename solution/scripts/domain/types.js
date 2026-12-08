@@ -27,6 +27,7 @@
  * @property {string|null} arg
  * @property {string|null} text      The phrase the user said, shown back to them.
  * @property {string|null} [at]      Absolute UTC time for date conditions.
+ * @property {string[]} [alreadyMerged]  Branches and merge shas that matched at capture time.
  *
  * @typedef {Object} RecordEnforce
  * @property {'Edit'|'Bash'} tool

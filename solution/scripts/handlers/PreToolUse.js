@@ -4,11 +4,13 @@
 'use strict';
 
 const { countToolCall } = require('../services/session-tracking');
+const { expireDatedRules } = require('../services/expire');
 const { enforceRules } = require('../services/enforce');
 const { surfaceForToolCall } = require('../services/surface');
 
 const steps = [
   countToolCall,
+  expireDatedRules,
   enforceRules,
   surfaceForToolCall,
 ];

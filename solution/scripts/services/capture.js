@@ -11,6 +11,8 @@ const { makeRecord } = require('../domain/record');
 const { extractEnforce } = require('../domain/enforce-rules');
 const { upsertRecord, applyActiveCap } = require('../domain/hygiene');
 const { receiptFor } = require('../domain/receipts');
+const { parseExpiry } = require('../domain/expiry');
+const { withMergeBaseline } = require('./expire');
 const { refreshViews } = require('./views');
 
 /**
@@ -52,6 +54,7 @@ function buildRecord(hookContext, draft, extra = {}) {
     scope,
     anchors: findAnchors(draft.text, facts),
     enforce: extractEnforce(draft.text, draft.kind, scope),
+    expires: withMergeBaseline(hookContext, parseExpiry(draft.text, hookContext.clock.now())),
     ...extra,
   }, nowIso);
 }
