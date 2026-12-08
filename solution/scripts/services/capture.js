@@ -8,6 +8,7 @@
 const { findCandidates, mentionsSensitiveFile, hasReplacementCue, isRestatement } = require('../domain/extract');
 const { inferScope, findAnchors, findPathMentions } = require('../domain/scope');
 const { makeRecord } = require('../domain/record');
+const { extractEnforce } = require('../domain/enforce-rules');
 const { upsertRecord, applyActiveCap } = require('../domain/hygiene');
 const { receiptFor } = require('../domain/receipts');
 const { refreshViews } = require('./views');
@@ -39,6 +40,7 @@ function gatherScopeFacts(hookContext, text) {
 function buildRecord(hookContext, draft, extra = {}) {
   const nowIso = hookContext.clock.now().toISOString();
   const facts = gatherScopeFacts(hookContext, draft.text);
+  const scope = inferScope(draft.text, facts);
   return makeRecord({
     kind: draft.kind,
     text: draft.text,
@@ -47,8 +49,9 @@ function buildRecord(hookContext, draft, extra = {}) {
       who: 'user', name: hookContext.git.userName(), via: draft.via, quote: draft.quote,
       session: hookContext.sessionId, at: nowIso, commit: hookContext.git.headShortSha(),
     },
-    scope: inferScope(draft.text, facts),
+    scope,
     anchors: findAnchors(draft.text, facts),
+    enforce: extractEnforce(draft.text, draft.kind, scope),
     ...extra,
   }, nowIso);
 }
@@ -61,11 +64,10 @@ function buildRecord(hookContext, draft, extra = {}) {
  */
 function saveRecords(hookContext, candidates, cues) {
   const outcomes = [];
-  const options = { ...cues, strikesToBlock: hookContext.settings.strikesToBlock };
   hookContext.store.updateRecords((records) => {
     let next = records;
     for (const candidate of candidates) {
-      const result = upsertRecord(next, candidate, options);
+      const result = upsertRecord(next, candidate, cues);
       next = result.records;
       outcomes.push(result.outcome);
     }

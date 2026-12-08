@@ -1,13 +1,15 @@
 // @ts-check
-// The PreToolUse hook: count the call and bring up rules scoped to the file or
-// command. Orchestration only; each step lives in a service.
+// The PreToolUse hook: count the call, enforce rules that keep getting broken, then
+// bring up rules scoped to the file or command. Orchestration only; each step lives in a service.
 'use strict';
 
 const { countToolCall } = require('../services/session-tracking');
+const { enforceRules } = require('../services/enforce');
 const { surfaceForToolCall } = require('../services/surface');
 
 const steps = [
   countToolCall,
+  enforceRules,
   surfaceForToolCall,
 ];
 

@@ -83,15 +83,15 @@ function findDuplicate(records, candidate) {
 /**
  * @param {import('./types').MemoryRecord} existing
  * @param {import('./types').MemoryRecord} candidate
- * @param {{isRestatement: boolean, strikesToBlock: number}} options
+ * A user saying a rule again is a dedupe hit, and it counts as one strike: they had
+ * to repeat themselves, so the next break is blocked sooner.
  */
-function mergeInto(existing, candidate, options) {
-  const restatedStrikes = existing.strikes + 1;
+function mergeInto(existing, candidate) {
   return {
     ...existing,
     why: existing.why || candidate.why,
     restated: existing.restated + 1,
-    strikes: options.isRestatement ? Math.max(restatedStrikes, options.strikesToBlock) : restatedStrikes,
+    strikes: existing.strikes + 1,
     evidence: [...existing.evidence, { at: candidate.source.at, what: `said again: "${candidate.source.quote}"` }],
   };
 }
@@ -100,19 +100,20 @@ function mergeInto(existing, candidate, options) {
  * Adds a candidate record, merging or superseding as needed.
  * @param {import('./types').MemoryRecord[]} records
  * @param {import('./types').MemoryRecord} candidate
- * @param {{hasReplacementCue: boolean, isRestatement: boolean, strikesToBlock: number}} options
+ * @param {{hasReplacementCue: boolean, isRestatement: boolean}} options
  * @returns {{records: import('./types').MemoryRecord[], outcome: {type: 'added'|'merged', record: import('./types').MemoryRecord, replaced: import('./types').MemoryRecord[]}}}
  */
 function upsertRecord(records, candidate, options) {
   const duplicate = findDuplicate(records, candidate);
   if (duplicate) {
-    const merged = mergeInto(duplicate, candidate, options);
+    const merged = mergeInto(duplicate, candidate);
     return { records: records.map((record) => (record === duplicate ? merged : record)), outcome: { type: 'merged', record: merged, replaced: [] } };
   }
   const replaced = records.filter((record) => record.status === 'active' && replaces(record, candidate, options.hasReplacementCue));
   const added = {
     ...candidate,
-    strikes: options.isRestatement ? Math.max(candidate.strikes, options.strikesToBlock) : candidate.strikes,
+    // "I told you, don't run npm" is new to memory but not to the user: one strike already.
+    strikes: options.isRestatement ? candidate.strikes + 1 : candidate.strikes,
     supersedes: [...candidate.supersedes, ...replaced.map((record) => record.id)],
   };
   const next = records
