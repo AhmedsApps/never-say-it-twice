@@ -10,6 +10,7 @@ const { findEndedRules, findRulesEndedInChat } = require('../domain/expiry');
 const { findStaleRules } = require('../domain/staleness');
 const { GIT_KINDS } = require('../domain/conditions');
 const branchCondition = require('../domain/conditions/branch-merged');
+const { isShellTool } = require('../domain/enforce-rules');
 const { refreshViews } = require('./views');
 
 const GIT_STATE_CHANGING_COMMAND = /\bgit\s+(merge|pull|rebase|checkout|switch|reset)\b|\bgh\s+pr\s+merge\b/;
@@ -123,7 +124,7 @@ function endRulesFromChat(/** @type {import('../domain/types').HookContext} */ h
 /** PostToolUse step: after git merge, pull or checkout, re-check git conditions. */
 function recheckAfterGitCommand(/** @type {import('../domain/types').HookContext} */ hookContext) {
   const command = String((hookContext.input.tool_input || {}).command || '');
-  if (hookContext.input.tool_name !== 'Bash' || !GIT_STATE_CHANGING_COMMAND.test(command)) return null;
+  if (!isShellTool(hookContext.input.tool_name) || !GIT_STATE_CHANGING_COMMAND.test(command)) return null;
   const facts = gatherFacts(hookContext);
   return applyStatusChanges(hookContext, findEndedRules(hookContext.store.loadRecords(), facts, (kind) => GIT_KINDS.has(kind)));
 }

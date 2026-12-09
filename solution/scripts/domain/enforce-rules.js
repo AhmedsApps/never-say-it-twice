@@ -9,6 +9,13 @@ const { matchesGlob } = require('./glob');
 const { COMMAND_WORDS } = require('./patterns/categories');
 
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
+// Claude Code on Windows can run commands through its PowerShell tool instead of Bash.
+const SHELL_TOOLS = new Set(['Bash', 'PowerShell']);
+
+/** @param {unknown} toolName */
+function isShellTool(toolName) {
+  return SHELL_TOOLS.has(String(toolName));
+}
 
 // "don't touch src/legacy", "never edit src/generated/**", "leave src/legacy alone".
 const PATH_BAN = /\b(?:don'?t|never|do not)\s+(?:touch|edit|modify|change|write to|update)\b|\bleave\s+\S+.*\balone\b/i;
@@ -77,7 +84,7 @@ function isBrokenBy(record, toolCall) {
   if (enforce.tool === 'Edit' && EDIT_TOOLS.has(toolCall.toolName)) {
     return Boolean(toolCall.filePath && enforce.glob && matchesGlob(toolCall.filePath, enforce.glob));
   }
-  if (enforce.tool === 'Bash' && toolCall.toolName === 'Bash' && toolCall.command && enforce.cmd) {
+  if (enforce.tool === 'Bash' && isShellTool(toolCall.toolName) && toolCall.command && enforce.cmd) {
     const pattern = new RegExp(enforce.cmd, 'i');
     return commandSegments(toolCall.command).some((segment) => pattern.test(segment));
   }
@@ -100,4 +107,4 @@ function decide(records, toolCall, settings) {
   return { verdict: keepsGettingBroken && mayBlock ? 'deny' : 'remind', record };
 }
 
-module.exports = { extractEnforce, decide, commandSegments, isBrokenBy, EDIT_TOOLS };
+module.exports = { extractEnforce, decide, commandSegments, isBrokenBy, isShellTool, EDIT_TOOLS };

@@ -119,3 +119,18 @@ test('J4d: the demo sequence pairs: npm test fails with "Exit code 1", npm run t
     removeProject(project);
   }
 });
+
+test('a failure and fix run through the Windows PowerShell tool are learned and enforced like Bash', () => {
+  const project = makeTemporaryProject();
+  try {
+    const powerShell = (/** @type {string} */ command) => ({ ...bashCall(command), tool_name: 'PowerShell' });
+    runHook(project, 'PreToolUse', powerShell('npm test'));
+    runHook(project, 'PostToolUseFailure', { ...powerShell('npm test'), error: "Exit code 1\n'vitest' is not recognized", is_interrupt: false });
+    runHook(project, 'PreToolUse', powerShell('npm run test:node'));
+    runHook(project, 'PostToolUse', { ...powerShell('npm run test:node'), tool_response: { stdout: 'ok', stderr: '' } });
+    assert.strictEqual(readRecords(project)[0].kind, 'lesson');
+    assert.match(denyReasonOf(runHook(project, 'PreToolUse', powerShell('npm test'))) || '', /npm run test:node/);
+  } finally {
+    removeProject(project);
+  }
+});
