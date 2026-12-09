@@ -134,3 +134,47 @@ test('a failure and fix run through the Windows PowerShell tool are learned and 
     removeProject(project);
   }
 });
+
+test('J4e: "use the test:node scripts instead" after npm test failed is a chat lesson that blocks npm test', () => {
+  const project = makeTemporaryProject();
+  try {
+    failCommand(project, 'npm test', "Exit code 1\n'vitest' is not recognized as an internal or external command,");
+    const result = runHook(project, 'UserPromptSubmit', prompt('use the test:node scripts instead'));
+    assert.match(contextOf(result), /Next time `npm test` is blocked/);
+    const [lesson] = readRecords(project);
+    assert.strictEqual(lesson.source.via, 'chat-correction');
+    assert.strictEqual(lesson.text, 'In this project run `npm run test:node`, not `npm test`');
+    assert.match(lesson.evidence[0].what, /^npm test failed: 'vitest' is not recognized/);
+    runHook(project, 'SessionStart', { session_id: 'session-2', source: 'startup' });
+    const denied = runHook(project, 'PreToolUse', bashCall('npm test', 'session-2'));
+    assert.match(denyReasonOf(denied) || '', /use `npm run test:node` instead/);
+    assert.strictEqual(denyReasonOf(runHook(project, 'PreToolUse', bashCall('npm run test:node', 'session-2'))), null);
+  } finally {
+    removeProject(project);
+  }
+});
+
+test('J4f: the same advice after a failure-then-fix lesson is not saved twice', () => {
+  const project = makeTemporaryProject();
+  try {
+    failCommand(project, 'npm test', "Exit code 1\n'vitest' is not recognized as an internal or external command,");
+    succeedCommand(project, 'npm run test:node');
+    const result = runHook(project, 'UserPromptSubmit', prompt('use the test:node scripts instead'));
+    assert.match(contextOf(result), /already learned/);
+    assert.strictEqual(readRecords(project).length, 1);
+  } finally {
+    removeProject(project);
+  }
+});
+
+test('an ordinary request after a failure saves nothing', () => {
+  const project = makeTemporaryProject();
+  try {
+    failCommand(project, 'npm test', 'Exit code 1\nError: boom');
+    runHook(project, 'UserPromptSubmit', prompt('use the blue button instead'));
+    runHook(project, 'UserPromptSubmit', prompt('please run npm test again with more output'));
+    assert.deepStrictEqual(readRecords(project), []);
+  } finally {
+    removeProject(project);
+  }
+});
