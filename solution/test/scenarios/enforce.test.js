@@ -6,7 +6,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const {
-  makeTemporaryProject, removeProject, runHook, contextOf, denyReasonOf, readRecords, prompt, editCall, bashCall,
+  makeTemporaryProject, removeProject, runHook, contextOf, denyReasonOf, readRecords, readProjectFile, prompt, editCall, bashCall,
 } = require('../helpers');
 
 test('J6a: the first break gets a reminder and the second is denied with rule, why and from', () => {
@@ -23,6 +23,18 @@ test('J6a: the first break gets a reminder and the second is denied with rule, w
     assert.match(reason, /From: Test Person, 2026-12-08/);
     assert.strictEqual(readRecords(project)[0].strikes, 2);
     assert.strictEqual(readRecords(project)[0].violations.length, 2);
+  } finally {
+    removeProject(project);
+  }
+});
+
+test('a strike is shown in MEMORY.md straight away, not only after the next capture', () => {
+  const project = makeTemporaryProject({ 'src/generated/api.ts': '' });
+  try {
+    runHook(project, 'UserPromptSubmit', prompt('never edit src/generated/** because it is rebuilt from the schema'));
+    assert.match(readProjectFile(project, '.claude/nsit/MEMORY.md'), /Broken 0 time\(s\) so far/);
+    runHook(project, 'PreToolUse', editCall(`${project}/src/generated/api.ts`));
+    assert.match(readProjectFile(project, '.claude/nsit/MEMORY.md'), /Broken 1 time\(s\) so far/);
   } finally {
     removeProject(project);
   }
