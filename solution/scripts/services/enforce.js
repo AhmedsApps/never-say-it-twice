@@ -7,6 +7,7 @@
 const { decide } = require('../domain/enforce-rules');
 const { denyReason, reminder } = require('../domain/enforce-messages');
 const { toolFilePath } = require('./surface');
+const { refreshViews } = require('./views');
 
 const VIOLATIONS_KEPT = 20;
 
@@ -28,6 +29,8 @@ function recordStrike(hookContext, recordId, action) {
   hookContext.store.updateRecords((records) => records.map((record) => (record.id === recordId
     ? { ...record, strikes: record.strikes + 1, violations: [...record.violations, violation].slice(-VIOLATIONS_KEPT) }
     : record)));
+  // MEMORY.md shows the strike count, so it must be redrawn like after any other write.
+  refreshViews(hookContext);
 }
 
 /**

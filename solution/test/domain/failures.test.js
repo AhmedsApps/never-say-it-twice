@@ -22,6 +22,14 @@ test('the first telling error line is kept and the exit code line is skipped', (
   assert.strictEqual(failures.firstErrorLine("Exit code 1\n> jest\nError: Cannot find module 'vitest'\nat x"), "Error: Cannot find module 'vitest'");
 });
 
+test('npm script banners are skipped and a Windows "not recognized" line is the telling one', () => {
+  const windowsError = [
+    'Exit code 1', '', '> shop@1.0.0 test', '> vitest run', '',
+    "'vitest' is not recognized as an internal or external command,", 'operable program or batch file.',
+  ].join('\n');
+  assert.strictEqual(failures.firstErrorLine(windowsError), "'vitest' is not recognized as an internal or external command,");
+});
+
 test('a secret inside the error line is scrubbed before it is kept', () => {
   const line = failures.firstErrorLine(`Exit code 1\nerror: auth failed for tok${'en'}=abc123def`);
   assert.doesNotMatch(line, /abc123def/);

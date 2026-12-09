@@ -7,6 +7,7 @@
 'use strict';
 
 const failures = require('../domain/failures');
+const { isShellTool } = require('../domain/enforce-rules');
 const { findCorrection } = require('../domain/conversation');
 const { receiptFor } = require('../domain/receipts');
 const { renderInjection } = require('../domain/render');
@@ -38,14 +39,14 @@ function noteFailure(hookContext, errorText) {
 /** PostToolUseFailure step. */
 function rememberFailedCommand(/** @type {import('../domain/types').HookContext} */ hookContext) {
   const input = hookContext.input;
-  if (input.tool_name !== 'Bash' || input.is_interrupt) return null;
+  if (!isShellTool(input.tool_name) || input.is_interrupt) return null;
   return noteFailure(hookContext, String(input.error || ''));
 }
 
 /** PostToolUse step: a Bash success may fix an earlier failure; a non-zero exit is a failure. */
 function learnFromFix(/** @type {import('../domain/types').HookContext} */ hookContext) {
   const input = hookContext.input;
-  if (input.tool_name !== 'Bash') return null;
+  if (!isShellTool(input.tool_name)) return null;
   if (typeof input.tool_response === 'string' && NOT_SUCCESS.test(input.tool_response)) return noteFailure(hookContext, input.tool_response);
   const command = String((input.tool_input || {}).command || '');
   const fixed = failures.findFixedFailure(hookContext.session.failures, command, hookContext.session.toolCalls);

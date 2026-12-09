@@ -11,7 +11,9 @@ const { commandSegments } = require('./enforce-rules');
 const FIX_WINDOW_TOOL_CALLS = 8;
 const FAILURES_KEPT = 10;
 const ERROR_LINE_LENGTH = 200;
-const TELLING_ERROR = /error|cannot|can't|not found|failed|missing|denied|ENOENT|refused|unknown|invalid/i;
+const TELLING_ERROR = /error|cannot|can't|not found|not recognized|failed|missing|denied|ENOENT|refused|unknown|invalid/i;
+// npm prints "> app@1.0.0 test" banners before the script runs; they never say what broke.
+const SCRIPT_BANNER = /^> /;
 const INTENT_WORDS = ['test', 'build', 'lint', 'migrate', 'start', 'install', 'dev', 'typecheck', 'format', 'deploy', 'serve'];
 const SUBCOMMAND_WORDS = new Set(['run', 'exec', 'x', 'dlx']);
 
@@ -36,7 +38,7 @@ function normalizeCommand(command) {
  * @param {string} errorText
  */
 function firstErrorLine(errorText) {
-  const lines = String(errorText).split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !/^Exit code \d+$/i.test(line));
+  const lines = String(errorText).split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !/^Exit code \d+$/i.test(line) && !SCRIPT_BANNER.test(line));
   const telling = lines.find((line) => TELLING_ERROR.test(line)) || lines[0] || 'failed with no output';
   return scrubText(telling).slice(0, ERROR_LINE_LENGTH);
 }
