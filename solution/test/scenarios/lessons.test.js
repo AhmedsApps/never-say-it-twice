@@ -99,3 +99,23 @@ test('J4c: a token inside the error output never reaches memory.json', () => {
     removeProject(project);
   }
 });
+
+test('J4d: the demo sequence pairs: npm test fails with "Exit code 1", npm run test:node passes, npm test is then blocked', () => {
+  const project = makeTemporaryProject({ 'package.json': '{"scripts":{"test":"vitest run","test:node":"node --test"}}' });
+  try {
+    const windowsError = [
+      'Exit code 1', '', '> shop@1.0.0 test', '> vitest run', '',
+      "'vitest' is not recognized as an internal or external command,", 'operable program or batch file.',
+    ].join('\n');
+    failCommand(project, 'npm test', windowsError);
+    const fix = succeedCommand(project, 'npm run test:node');
+    assert.match(contextOf(fix), /In this project run `npm run test:node`, not `npm test`/);
+    const [lesson] = readRecords(project);
+    assert.strictEqual(lesson.why, "'vitest' is not recognized as an internal or external command,");
+    assert.match(fs.readFileSync(path.join(project, '.claude', 'nsit', 'MEMORY.md'), 'utf8'), /## Lessons and known pitfalls/);
+    const denied = runHook(project, 'PreToolUse', bashCall('npm test', 'session-2'));
+    assert.match(denyReasonOf(denied) || '', /use `npm run test:node` instead/);
+  } finally {
+    removeProject(project);
+  }
+});
